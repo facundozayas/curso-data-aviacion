@@ -1,0 +1,18 @@
+-- Día 4 · Head of Network: LF por ruta BER–Italia, semana 16–22/11/2026
+-- Saca duplicados (DISTINCT), cancelados y rutas con menos de 3 vuelos.
+WITH limpia AS (
+  SELECT DISTINCT fecha, vuelo,
+         UPPER(TRIM(origen)) AS origen, UPPER(TRIM(destino)) AS destino,
+         asientos, pax, cancelado
+  FROM vuelos_red
+  WHERE fecha BETWEEN '2026-11-16' AND '2026-11-22'
+)
+SELECT origen || '-' || destino AS ruta,
+       COUNT(*) AS operados, SUM(pax) AS pax, SUM(asientos) AS asientos,
+       ROUND(100.0 * SUM(pax) / SUM(asientos), 1) AS lf_pct
+FROM limpia
+WHERE cancelado = 0
+GROUP BY origen, destino
+HAVING COUNT(*) >= 3
+ORDER BY lf_pct ASC;
+-- Resultado: BER-MXP 4 vuelos 502/720 = 69,7% | BER-BLQ 3 vuelos 375/460 = 81,5% | BER-FCO 4 vuelos 668/720 = 92,8%
